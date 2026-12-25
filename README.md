@@ -232,7 +232,12 @@ The behaviour has been checked in headless Chrome on Linux with a phone-sized
 viewport: navigation, themes, offline reload, the update prompt and installability.
 The install button was tested with a simulated browser event.
 
-It has **not** yet been tested on a physical phone, or in Safari or Firefox.
+It has also been checked in Playwright's Linux builds of Firefox 162 and WebKit
+27.2, at phone and desktop sizes: navigation, themes, search, blocked storage,
+offline reload and the update prompt. These were one-off checks; CI does not run
+them.
+
+WebKit on Linux is not Safari, and nothing has been tested on a physical phone.
 Check installation, safe-area spacing and offline use on the devices you care
 about before relying on them.
 
