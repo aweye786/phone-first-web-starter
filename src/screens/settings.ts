@@ -67,7 +67,8 @@ function installSection(install: InstallController) {
     const messages = {
       installed: 'This app is installed.',
       ios: IOS_INSTALL_HINT,
-      unavailable: 'Your browser has not offered to install this app. Check its menu.',
+      // Also shown once the browser's install dialog has been used or closed.
+      unavailable: 'There is no install offer at the moment. Check your browser’s menu.',
     };
     body.replaceChildren(h('p', {}, messages[state]));
   }
