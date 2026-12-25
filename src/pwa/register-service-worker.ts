@@ -1,27 +1,34 @@
 /**
  * Registers the service worker and reports when a new version is waiting.
  *
- * `onUpdateReady` receives a function that activates the new version and reloads
- * the page. Nothing changes until it is called, so the user never loses their
- * place unexpectedly.
+ * `onUpdateReady` receives a function that activates the new version. Nothing
+ * changes until it is called. Activating removes the old cache, so every open
+ * tab then reloads, not only the one where the update was accepted.
  */
 export async function registerServiceWorker(
   onUpdateReady: (applyUpdate: () => void) => void,
 ): Promise<void> {
   const container = navigator.serviceWorker;
-  const registration = await container.register(`${import.meta.env.BASE_URL}sw.js`);
-  let reloadRequested = false;
+  let controlled = Boolean(container.controller);
+  let reloading = false;
 
-  // Also fires when the very first worker takes control; do not reload then.
+  // Listens before registering, so that no change of worker can be missed.
   container.addEventListener('controllerchange', () => {
-    if (reloadRequested) window.location.reload();
+    // The first worker to take control is not an update, so there is no reload.
+    // The flag stops a second change from reloading a page already on its way out.
+    if (controlled && !reloading) {
+      reloading = true;
+      window.location.reload();
+    }
+    controlled = true;
   });
 
+  const registration = await container.register(`${import.meta.env.BASE_URL}sw.js`);
+
   function applyUpdate(): void {
-    reloadRequested = true;
     const { waiting } = registration;
     if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
-    // Another tab has already activated the update.
+    // Nothing is waiting any more, so reloading is all that is left to do.
     else window.location.reload();
   }
 

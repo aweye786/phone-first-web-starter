@@ -165,8 +165,14 @@ The service worker is only used in production builds.
 4. After you deploy a change, the browser finds a new `sw.js`, which downloads
    the new files and waits. The app shows **An update is available**.
 5. Choosing **Reload** activates the new version and removes the old cache.
-   Choosing **Later** keeps the current one; the new version takes over once
-   every tab and window of the app has been closed.
+   Every open tab and window of the app then reloads, so that none is left
+   running code whose files have gone. Choosing **Later** keeps the current
+   version; the new one takes over once all of them have been closed.
+
+A reload in one tab therefore reloads the others without asking. The screen stays
+the same, because it is in the address, but anything held only in memory is lost.
+If your app has forms or drafts, save them as the user types. The first visit
+never reloads.
 
 Everything in `public/` is cached up front, so keep large files out of it.
 
