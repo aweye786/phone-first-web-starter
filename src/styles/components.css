@@ -79,7 +79,7 @@ label {
 }
 
 /* Lets the label sit close to its field. */
-.screen > label + .field {
+.screen label + .field {
   margin-top: var(--space-1);
 }
 

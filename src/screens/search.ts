@@ -16,7 +16,14 @@ export const search: Screen = {
       autocomplete: 'off',
       enterkeyhint: 'search',
     });
-    const status = h('p', { class: 'muted', role: 'status' });
+    // Focusable by script only, for when the form is submitted.
+    const status = h('p', { class: 'muted', role: 'status', tabindex: '-1' });
+    const form = h(
+      'form',
+      { role: 'search' },
+      h('label', { for: 'search-input' }, 'Search fruit'),
+      input,
+    );
     const results = h('ul', { class: 'list' });
 
     function update(): void {
@@ -30,7 +37,15 @@ export const search: Screen = {
     input.addEventListener('input', update);
     update();
 
-    container.append(h('label', { for: 'search-input' }, 'Search fruit'), input, status, results);
+    // Placeholder: the list already filters as you type, so submitting only puts
+    // the on-screen keyboard away and moves to the result count. If your search
+    // is too costly to run on every keystroke, run it here.
+    form.addEventListener('submit', (event) => {
+      event.preventDefault(); // There is no server to send the form to.
+      status.focus();
+    });
+
+    container.append(form, status, results);
     return undefined;
   },
 };

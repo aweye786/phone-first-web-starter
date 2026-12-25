@@ -150,7 +150,9 @@ tabs fit comfortably on a phone.
 - **Icons:** replace the files in `public/icons/`, or edit
   `scripts/generate-icons.mjs` and run `npm run icons`. Keep important artwork in
   the central 80% of the maskable icon.
-- **Sample content:** the Search and Profile screens use made-up data.
+- **Sample content:** the Search and Profile screens use made-up data. Search
+  filters as you type; pressing Enter only dismisses the keyboard and moves to
+  the result count. Replace that submit handler if your search needs one.
 
 ## How offline support works
 
