@@ -35,7 +35,17 @@ export function pathFromHash(hash: string): string | null {
   if (!hash.startsWith('#/')) return null;
 
   const path = hash.slice(1).split('?', 1)[0] ?? '/';
-  return path.replace(/\/+$/, '') || '/';
+  return decode(path).replace(/\/+$/, '') || '/';
+}
+
+/** Browsers report `#/café` as `#/caf%C3%A9`, which would not match the route. */
+function decode(path: string): string {
+  try {
+    return decodeURI(path);
+  } catch {
+    // A stray `%` typed into the address: treat the path as written.
+    return path;
+  }
 }
 
 /** Starts listening for navigation. Returns a function that stops the router. */

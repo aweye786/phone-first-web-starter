@@ -38,6 +38,10 @@ describe('pathFromHash', () => {
     ['#/search', '/search'],
     ['#/search/', '/search'],
     ['#/search?q=fig', '/search'],
+    // Browsers report spaces and non-ASCII characters percent-encoded.
+    ['#/saved%20items', '/saved items'],
+    ['#/caf%C3%A9', '/café'],
+    ['#/100%', '/100%'],
   ])('reads %j as %j', (hash, path) => {
     expect(pathFromHash(hash)).toBe(path);
   });
