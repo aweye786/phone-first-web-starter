@@ -1,0 +1,78 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const SCOPE = 'https://example.com/app/';
+const PREFIX = `shell:${SCOPE}:`;
+
+type Listener = (event: unknown) => void;
+
+/**
+ * Loads the worker with stand-ins for the globals it uses. `existing` lists the
+ * caches already on the origin, oldest first, which is how `caches.keys()`
+ * reports them. The worker being loaded is version "v2".
+ */
+async function loadWorker(existing: string[]) {
+  const listeners = new Map<string, Listener>();
+  const names = new Set(existing);
+
+  vi.stubGlobal('VERSION', 'v2');
+  vi.stubGlobal('PRECACHE_URLS', ['./']);
+  vi.stubGlobal('self', {
+    registration: { scope: SCOPE },
+    clients: { claim: () => Promise.resolve() },
+    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
+  });
+  vi.stubGlobal('caches', {
+    keys: () => Promise.resolve([...names]),
+    delete: (name: string) => Promise.resolve(names.delete(name)),
+  });
+
+  // The worker is compiled for a different environment from the tests, so the
+  // path is held in a variable to keep it out of this TypeScript project.
+  const workerPath = '../src/sw/service-worker.ts';
+  vi.resetModules();
+  await import(workerPath);
+
+  return {
+    cacheNames: () => [...names],
+    async activate(): Promise<void> {
+      let done: Promise<unknown> = Promise.resolve();
+      listeners.get('activate')?.({
+        waitUntil: (promise: Promise<unknown>) => {
+          done = promise;
+        },
+      });
+      await done;
+    },
+  };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('service worker activation', () => {
+  it('removes the caches of earlier versions only', async () => {
+    const otherApp = 'shell:https://example.com/other/:v1';
+    const worker = await loadWorker([`${PREFIX}v1`, otherApp, `${PREFIX}v2`]);
+
+    await worker.activate();
+
+    expect(worker.cacheNames()).toEqual([otherApp, `${PREFIX}v2`]);
+  });
+
+  it('keeps the cache that a newer version is still filling', async () => {
+    const worker = await loadWorker([`${PREFIX}v1`, `${PREFIX}v2`, `${PREFIX}v3`]);
+
+    await worker.activate();
+
+    expect(worker.cacheNames()).toEqual([`${PREFIX}v2`, `${PREFIX}v3`]);
+  });
+
+  it('removes nothing if its own cache has gone', async () => {
+    const worker = await loadWorker([`${PREFIX}v1`, `${PREFIX}v3`]);
+
+    await worker.activate();
+
+    expect(worker.cacheNames()).toEqual([`${PREFIX}v1`, `${PREFIX}v3`]);
+  });
+});

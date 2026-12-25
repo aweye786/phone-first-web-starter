@@ -51,8 +51,10 @@ async function precache(): Promise<void> {
 }
 
 async function activate(): Promise<void> {
-  const names = await caches.keys();
-  const outdated = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME);
+  const names = (await caches.keys()).filter((name) => name.startsWith(CACHE_PREFIX));
+  // Caches are listed oldest first. Delete only those made before this one: a
+  // later one belongs to a newer version that may still be installing.
+  const outdated = names.slice(0, Math.max(names.indexOf(CACHE_NAME), 0));
   await Promise.all(outdated.map((name) => caches.delete(name)));
   // Control the page that registered us, so it works offline without a reload.
   await worker.clients.claim();
