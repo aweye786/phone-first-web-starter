@@ -10,7 +10,7 @@ type Listener = (event: unknown) => void;
  * caches already on the origin, oldest first, which is how `caches.keys()`
  * reports them. The worker being loaded is version "v2".
  */
-async function loadWorker(existing: string[]) {
+async function loadWorker(existing: string[], { storageFails = false } = {}) {
   const listeners = new Map<string, Listener>();
   const names = new Set(existing);
 
@@ -24,6 +24,10 @@ async function loadWorker(existing: string[]) {
   vi.stubGlobal('caches', {
     keys: () => Promise.resolve([...names]),
     delete: (name: string) => Promise.resolve(names.delete(name)),
+    open: () =>
+      storageFails
+        ? Promise.reject(new Error('UnknownError'))
+        : Promise.resolve({ match: () => Promise.resolve(undefined) }),
   });
 
   // The worker is compiled for a different environment from the tests, so the
@@ -34,6 +38,16 @@ async function loadWorker(existing: string[]) {
 
   return {
     cacheNames: () => [...names],
+    async request(url: string): Promise<Response | undefined> {
+      let answer: Promise<Response> | undefined;
+      listeners.get('fetch')?.({
+        request: new Request(url),
+        respondWith: (response: Promise<Response>) => {
+          answer = response;
+        },
+      });
+      return answer;
+    },
     async activate(): Promise<void> {
       let done: Promise<unknown> = Promise.resolve();
       listeners.get('activate')?.({
@@ -74,5 +88,15 @@ describe('service worker activation', () => {
     await worker.activate();
 
     expect(worker.cacheNames()).toEqual([`${PREFIX}v1`, `${PREFIX}v3`]);
+  });
+});
+
+describe('service worker fetch', () => {
+  it('uses the network when cache storage fails', async () => {
+    const fromNetwork = new Response('from the network');
+    vi.stubGlobal('fetch', () => Promise.resolve(fromNetwork));
+    const worker = await loadWorker([], { storageFails: true });
+
+    await expect(worker.request(`${SCOPE}assets/app.js`)).resolves.toBe(fromNetwork);
   });
 });

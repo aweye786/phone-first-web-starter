@@ -61,8 +61,14 @@ async function activate(): Promise<void> {
 }
 
 async function cacheFirst(request: Request | string): Promise<Response> {
+  // Cache storage can fail (a damaged profile, for instance). The app must still
+  // load from the network then.
+  const cached = await fromCache(request).catch(() => undefined);
+  return cached ?? fetch(request);
+}
+
+async function fromCache(request: Request | string): Promise<Response | undefined> {
   const cache = await caches.open(CACHE_NAME);
   // Some hosts send `Vary: Origin`, which would otherwise cause false misses.
-  const cached = await cache.match(request, { ignoreVary: true });
-  return cached ?? fetch(request);
+  return cache.match(request, { ignoreVary: true });
 }
