@@ -181,6 +181,11 @@ are at the top level: `_headers`, `_redirects`, `_routes.json`, `_worker.js`,
 these, and one failed download stops the worker installing. If your host has
 another such file, add it to `HOST_FILES` in `build/service-worker-plugin.ts`.
 
+Audio and video files are not cached either, and requests for part of a file (a
+`Range` header) always go to the network. Players fetch media in pieces, which a
+cache of whole files cannot serve, so media plays only when online. To play it
+offline you would need to answer range requests from the cache.
+
 ## How installation works
 
 - **Chromium-based browsers** fire `beforeinstallprompt` when they consider the

@@ -38,10 +38,10 @@ async function loadWorker(existing: string[], { storageFails = false } = {}) {
 
   return {
     cacheNames: () => [...names],
-    async request(url: string): Promise<Response | undefined> {
+    async request(url: string, init?: RequestInit): Promise<Response | undefined> {
       let answer: Promise<Response> | undefined;
       listeners.get('fetch')?.({
-        request: new Request(url),
+        request: new Request(url, init),
         respondWith: (response: Promise<Response>) => {
           answer = response;
         },
@@ -98,5 +98,14 @@ describe('service worker fetch', () => {
     const worker = await loadWorker([], { storageFails: true });
 
     await expect(worker.request(`${SCOPE}assets/app.js`)).resolves.toBe(fromNetwork);
+  });
+
+  it('leaves range requests to the network', async () => {
+    const worker = await loadWorker([`${PREFIX}v2`]);
+
+    // Not answering hands the request back to the browser.
+    const answer = worker.request(`${SCOPE}clip.mp4`, { headers: { range: 'bytes=0-1' } });
+
+    await expect(answer).resolves.toBeUndefined();
   });
 });

@@ -72,4 +72,12 @@ describe('service worker plugin', () => {
 
     expect(urls).toEqual(['./', ...ordinary]);
   });
+
+  it('leaves out audio and video, which need range requests', async () => {
+    const media = ['clip.mp4', 'intro.MOV', 'loop.webm', 'sounds/tap.mp3', 'assets/talk-a1b2.m4a'];
+
+    const urls = await precacheUrls([...media, 'poster.jpg']);
+
+    expect(urls).toEqual(['./', 'poster.jpg']);
+  });
 });

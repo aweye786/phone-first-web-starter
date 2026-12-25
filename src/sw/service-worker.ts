@@ -36,6 +36,9 @@ worker.addEventListener('fetch', (event) => {
 
   if (request.method !== 'GET' || url.origin !== scope.origin) return;
   if (!url.pathname.startsWith(scope.pathname)) return;
+  // The cache holds whole files only, so a request for part of one goes to the
+  // network. Answering it with the whole file breaks video seeking in Safari.
+  if (request.headers.has('range')) return;
 
   const isShellNavigation =
     request.mode === 'navigate' &&

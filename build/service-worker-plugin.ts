@@ -21,6 +21,13 @@ const HOST_FILES = new Set([
 ]);
 
 /**
+ * Audio and video. Players ask for these a range at a time, which the worker
+ * cannot answer from a whole cached file (Safari then fails to seek), and they
+ * are too large to download up front.
+ */
+const MEDIA = /\.(3gp|aac|flac|m4a|m4s|m4v|mkv|mov|mp3|mp4|oga|ogg|ogv|opus|wav|weba|webm)$/i;
+
+/**
  * Writes `sw.js` after a production build.
  *
  * The service worker needs to know the hashed file names Vite produced, so this
@@ -57,7 +64,9 @@ export function serviceWorker(source: string): Plugin {
       // index.html is cached as "./", the URL people actually visit. Host files
       // still count towards the version above: changing response headers, say,
       // must make the worker fetch everything again.
-      const cached = files.filter((file) => file !== 'index.html' && !HOST_FILES.has(file));
+      const cached = files.filter(
+        (file) => file !== 'index.html' && !HOST_FILES.has(file) && !MEDIA.test(file),
+      );
       const urls = ['./', ...cached.map(toUrl)];
       const header = [
         `const VERSION = ${JSON.stringify(version)};`,
