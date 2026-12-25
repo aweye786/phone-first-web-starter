@@ -4,6 +4,8 @@ A template for web apps that are used mainly on phones. The layout, bottom-tab
 navigation, offline support and install offer are already in place, so you can
 start on your own features.
 
+**Live demo:** https://aweye786.github.io/phone-first-web-starter/ (open it on a phone)
+
 It is written in TypeScript with plain CSS, built with Vite and tested with
 Vitest. There is no UI framework and there are no runtime dependencies.
 
