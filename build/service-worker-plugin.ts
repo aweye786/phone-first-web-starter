@@ -40,7 +40,7 @@ export function serviceWorker(source: string): Plugin {
       const version = hash.digest('hex').slice(0, 12);
 
       // index.html is cached as "./", the URL people actually visit.
-      const urls = ['./', ...files.filter((file) => file !== 'index.html')];
+      const urls = ['./', ...files.filter((file) => file !== 'index.html').map(toUrl)];
       const header = [
         `const VERSION = ${JSON.stringify(version)};`,
         `const PRECACHE_URLS = ${JSON.stringify(urls)};`,
@@ -51,7 +51,15 @@ export function serviceWorker(source: string): Plugin {
   };
 }
 
-/** Every file in the build output, as sorted URL paths relative to its root. */
+/**
+ * Escapes the characters that would change the meaning of a file name in a URL.
+ * The browser escapes the rest itself, just as it does when the page asks.
+ */
+function toUrl(file: string): string {
+  return file.replace(/[%?#]/g, encodeURIComponent);
+}
+
+/** Every file in the build output, as sorted relative paths with `/` separators. */
 async function listFiles(root: string): Promise<string[]> {
   const entries = await readdir(root, { recursive: true, withFileTypes: true });
 
