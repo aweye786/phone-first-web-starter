@@ -30,6 +30,9 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
       - run: npm ci
+      # The same checks as CI, which runs alongside and cannot stop a deploy.
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
         env:

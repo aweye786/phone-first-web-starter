@@ -205,8 +205,10 @@ Choosing **Not now** is remembered. The install option stays in Settings.
    **GitHub Actions**.
 2. Push to `main`, or run the **Deploy to GitHub Pages** workflow by hand.
 
-The workflow reads the correct base path from GitHub, so it keeps working if you
-rename the repository or use a custom domain.
+The workflow lints, checks formatting, tests and builds before it publishes, so
+a commit that fails any of these is not deployed. It reads the correct base path
+from GitHub, so it keeps working if you rename the repository or use a custom
+domain.
 
 For local builds and other hosts, the base path defaults to
 `/phone-first-web-starter/`. Override it with `BASE_PATH`:
