@@ -1,0 +1,182 @@
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button,
+.icon-button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.button {
+  padding-inline: var(--space-4);
+}
+
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+}
+
+.screen > * + * {
+  margin-top: var(--space-4);
+}
+
+.lead {
+  font-size: 1.125rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.card,
+.list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.card {
+  padding: var(--space-4);
+}
+
+.card-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+label {
+  display: block;
+}
+
+.field {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  /* Below 16px, iOS Safari zooms the page when the field is focused. */
+  font-size: max(1rem, 16px);
+}
+
+/* Lets the label sit close to its field. */
+.screen > label + .field {
+  margin-top: var(--space-1);
+}
+
+.list li {
+  padding: var(--space-3) var(--space-4);
+}
+
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.details > div + div {
+  margin-top: var(--space-3);
+}
+
+fieldset {
+  margin: 0;
+  min-width: 0;
+}
+
+legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+}
+
+.option {
+  display: flex;
+  clear: both;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+section.card > * + * {
+  margin-top: var(--space-3);
+}
+
+.notice {
+  max-width: var(--content-width);
+  margin: 0 auto var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+.notices {
+  padding-inline: max(var(--space-2), var(--safe-left)) max(var(--space-2), var(--safe-right));
+}
+
+.notice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Motion is added only for people who have not asked for less of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen {
+    animation: enter 150ms ease-out;
+  }
+
+  .skip-link {
+    transition: transform 150ms ease-out;
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

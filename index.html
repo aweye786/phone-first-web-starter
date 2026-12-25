@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="A starter template for phone-first web apps." />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Phone-first starter</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script>
+      // Applies a saved theme before first paint, to avoid a flash of the other one.
+      try {
+        var saved = localStorage.getItem('phone-first:theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {
+        // Storage is blocked: follow the device setting.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app" class="app"></div>
+    <noscript><p>This app needs JavaScript.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

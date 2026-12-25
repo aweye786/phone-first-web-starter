@@ -1,0 +1,63 @@
+import { createHash } from 'node:crypto';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, relative, resolve, sep } from 'node:path';
+import { transformWithOxc, type Plugin, type ResolvedConfig } from 'vite';
+
+const OUTPUT_FILE = 'sw.js';
+
+/**
+ * Writes `sw.js` after a production build.
+ *
+ * The service worker needs to know the hashed file names Vite produced, so this
+ * plugin lists the build output, derives a version from the file contents and
+ * prepends both to the compiled worker source. Any change to the app therefore
+ * changes `sw.js`, which is how browsers detect that an update is available.
+ */
+export function serviceWorker(source: string): Plugin {
+  let config: ResolvedConfig;
+
+  return {
+    name: 'service-worker',
+    apply: 'build',
+
+    configResolved(resolved) {
+      config = resolved;
+    },
+
+    // Runs only after a successful build, once every output file is on disk.
+    async writeBundle() {
+      const outDir = resolve(config.root, config.build.outDir);
+      const files = await listFiles(outDir);
+
+      const sourcePath = resolve(config.root, source);
+      const workerSource = await readFile(sourcePath, 'utf8');
+      const { code } = await transformWithOxc(workerSource, sourcePath);
+
+      const hash = createHash('sha256').update(code);
+      for (const file of files) {
+        hash.update(file).update(await readFile(join(outDir, file)));
+      }
+      const version = hash.digest('hex').slice(0, 12);
+
+      // index.html is cached as "./", the URL people actually visit.
+      const urls = ['./', ...files.filter((file) => file !== 'index.html')];
+      const header = [
+        `const VERSION = ${JSON.stringify(version)};`,
+        `const PRECACHE_URLS = ${JSON.stringify(urls)};`,
+      ].join('\n');
+
+      await writeFile(join(outDir, OUTPUT_FILE), `${header}\n${code}`);
+    },
+  };
+}
+
+/** Every file in the build output, as sorted URL paths relative to its root. */
+async function listFiles(root: string): Promise<string[]> {
+  const entries = await readdir(root, { recursive: true, withFileTypes: true });
+
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'))
+    .filter((file) => file !== OUTPUT_FILE && !file.endsWith('.map') && !/(^|\/)\./.test(file))
+    .sort();
+}
