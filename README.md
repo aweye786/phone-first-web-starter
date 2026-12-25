@@ -34,6 +34,8 @@ Vitest. There is no UI framework and there are no runtime dependencies.
 - Focus is not lost when a button removes itself (**Not now**, **Later**,
   **Install**): if focus was there, it moves to the main content. Focus that was
   anywhere else is left alone.
+- Focused controls are not hidden behind a notice: scrolling allows for the
+  measured height of everything fixed at the bottom.
 
 ## Layout
 

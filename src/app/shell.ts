@@ -1,5 +1,6 @@
 import { hrefFor, startRouter } from '../router/router';
 import type { AppContext, Screen } from '../screens/screen';
+import { keepFocusClearOfDock } from '../ui/dock';
 import { h } from '../ui/dom';
 import { icon } from '../ui/icons';
 
@@ -34,21 +35,19 @@ export function mountShell(
     main.focus();
   });
 
-  root.append(
-    skipLink,
-    h('header', { class: 'header' }, title, themeButton),
-    main,
+  const dock = h(
+    'div',
+    { class: 'dock' },
+    notices,
     h(
-      'div',
-      { class: 'dock' },
-      notices,
-      h(
-        'nav',
-        { class: 'tab-bar', 'aria-label': 'Main' },
-        h('ul', {}, ...tabs.map(({ link }) => h('li', {}, link))),
-      ),
+      'nav',
+      { class: 'tab-bar', 'aria-label': 'Main' },
+      h('ul', {}, ...tabs.map(({ link }) => h('li', {}, link))),
     ),
   );
+
+  root.append(skipLink, h('header', { class: 'header' }, title, themeButton), main, dock);
+  keepFocusClearOfDock(dock, main);
 
   function updateThemeButton(): void {
     const dark = context.theme.theme() === 'dark';

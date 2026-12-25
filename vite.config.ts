@@ -14,7 +14,7 @@ export default defineConfig({
   base: basePath(),
   plugins: [serviceWorker('src/sw/service-worker.ts')],
   test: {
-    // A test reads the token stylesheet, which Vitest would otherwise blank out.
-    css: { include: [/tokens\.css/] },
+    // Tests read these stylesheets, which Vitest would otherwise blank out.
+    css: { include: [/base\.css/, /tokens\.css/] },
   },
 });

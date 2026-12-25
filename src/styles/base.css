@@ -7,9 +7,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Keeps focused elements from hiding behind the header and tab bar. */
+  /* Keeps focused elements from hiding behind the header, notices and tab bar. */
   scroll-padding-top: calc(var(--header-height) + var(--safe-top));
-  scroll-padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom));
+  /* --dock-height is measured by ui/dock.ts; the fallback is the bare tab bar. */
+  scroll-padding-bottom: var(--dock-height, calc(var(--tab-bar-height) + var(--safe-bottom)));
 }
 
 body {
