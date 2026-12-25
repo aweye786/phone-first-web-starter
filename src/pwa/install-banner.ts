@@ -1,3 +1,4 @@
+import { removeKeepingFocus } from '../ui/focus';
 import { createNotice } from '../ui/notice';
 import type { InstallController } from './install';
 
@@ -8,7 +9,12 @@ export function mountInstallBanner(container: HTMLElement, install: InstallContr
   let notice: HTMLElement | null = null;
 
   function update(): void {
-    notice?.remove();
+    const previous = notice;
+    if (previous) {
+      removeKeepingFocus(previous, () => {
+        previous.remove();
+      });
+    }
     notice = null;
     if (!install.shouldAnnounce()) return;
 

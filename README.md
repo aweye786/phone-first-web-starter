@@ -31,6 +31,9 @@ Vitest. There is no UI framework and there are no runtime dependencies.
   hint on iOS.
 - Landmarks, `aria-current` on the active tab, visible focus styles, a skip link
   and respect for reduced motion.
+- Focus is not lost when a button removes itself (**Not now**, **Later**,
+  **Install**): if focus was there, it moves to the main content. Focus that was
+  anywhere else is left alone.
 
 ## Layout
 
