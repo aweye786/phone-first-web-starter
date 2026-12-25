@@ -1,5 +1,7 @@
 # Phone-first web starter
 
+[![CI](https://github.com/aweye786/phone-first-web-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/aweye786/phone-first-web-starter/actions/workflows/ci.yml)
+
 A template for web apps that are used mainly on phones. The layout, bottom-tab
 navigation, offline support and install offer are already in place, so you can
 start on your own features.
@@ -8,6 +10,11 @@ start on your own features.
 
 It is written in TypeScript with plain CSS, built with Vite and tested with
 Vitest. There is no UI framework and there are no runtime dependencies.
+
+<p>
+  <img src="docs/home-light.png" alt="The Home screen in the light theme, with four cards and a bottom tab bar" width="280">
+  <img src="docs/settings-dark.png" alt="The Settings screen in the dark theme, with the appearance choices" width="280">
+</p>
 
 ## What you get
 
