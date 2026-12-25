@@ -174,7 +174,12 @@ the same, because it is in the address, but anything held only in memory is lost
 If your app has forms or drafts, save them as the user types. The first visit
 never reloads.
 
-Everything in `public/` is cached up front, so keep large files out of it.
+Everything in `public/` is cached up front, so keep large files out of it. The
+exceptions are dotfiles, source maps and files that configure the host, when they
+are at the top level: `_headers`, `_redirects`, `_routes.json`, `_worker.js`,
+`CNAME`, `staticwebapp.config.json` and `web.config`. A host may answer 404 for
+these, and one failed download stops the worker installing. If your host has
+another such file, add it to `HOST_FILES` in `build/service-worker-plugin.ts`.
 
 ## How installation works
 

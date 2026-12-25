@@ -6,6 +6,21 @@ import { transformWithOxc, type Plugin, type ResolvedConfig } from 'vite';
 const OUTPUT_FILE = 'sw.js';
 
 /**
+ * Files that tell a host how to serve the site, when they sit at the publish
+ * root. Hosts read them and often answer 404 to a request for one, which would
+ * stop the worker installing. Dotfiles such as `.nojekyll` are skipped already.
+ */
+const HOST_FILES = new Set([
+  '_headers',
+  '_redirects',
+  '_routes.json',
+  '_worker.js',
+  'CNAME',
+  'staticwebapp.config.json',
+  'web.config',
+]);
+
+/**
  * Writes `sw.js` after a production build.
  *
  * The service worker needs to know the hashed file names Vite produced, so this
@@ -39,8 +54,11 @@ export function serviceWorker(source: string): Plugin {
       }
       const version = hash.digest('hex').slice(0, 12);
 
-      // index.html is cached as "./", the URL people actually visit.
-      const urls = ['./', ...files.filter((file) => file !== 'index.html').map(toUrl)];
+      // index.html is cached as "./", the URL people actually visit. Host files
+      // still count towards the version above: changing response headers, say,
+      // must make the worker fetch everything again.
+      const cached = files.filter((file) => file !== 'index.html' && !HOST_FILES.has(file));
+      const urls = ['./', ...cached.map(toUrl)];
       const header = [
         `const VERSION = ${JSON.stringify(version)};`,
         `const PRECACHE_URLS = ${JSON.stringify(urls)};`,

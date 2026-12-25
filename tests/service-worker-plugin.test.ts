@@ -51,4 +51,25 @@ describe('service worker plugin', () => {
     // Left as the browser writes it, so that the cached entry is found.
     expect(urls).toContain('icons/icon@2x.png');
   });
+
+  it('leaves out files that configure the host, which may not be served', async () => {
+    // Asking for one can return 404, and one failure stops the worker installing.
+    const hostFiles = [
+      '.htaccess',
+      '.nojekyll',
+      '_headers',
+      '_redirects',
+      '_routes.json',
+      '_worker.js',
+      'CNAME',
+      'staticwebapp.config.json',
+      'web.config',
+    ];
+    // Only the publish root is special; robots.txt is an ordinary public file.
+    const ordinary = ['docs/CNAME', 'docs/_headers', 'robots.txt'];
+
+    const urls = await precacheUrls([...hostFiles, ...ordinary]);
+
+    expect(urls).toEqual(['./', ...ordinary]);
+  });
 });
